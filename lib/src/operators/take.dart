@@ -1,3 +1,4 @@
+import '../constructors/empty.dart';
 import '../core/observable.dart';
 import '../core/observer.dart';
 import '../core/subscriber.dart';
@@ -13,7 +14,8 @@ extension TakeOperator<T> on Observable<T> {
   ///     .take(2)
   ///     .subscribe(Observer(next: print)); // prints 1, 2
   /// ```
-  Observable<T> take([int count = 1]) => TakeObservable<T>(this, count);
+  Observable<T> take([int count = 1]) =>
+      count <= 0 ? empty() : TakeObservable<T>(this, count);
 }
 
 class TakeObservable<T> implements Observable<T> {

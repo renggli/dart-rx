@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 
+import '../constructors/empty.dart';
 import '../core/observable.dart';
 import '../core/observer.dart';
 import '../core/subscriber.dart';
@@ -15,7 +16,8 @@ extension TakeLastOperator<T> on Observable<T> {
   ///     .takeLast(2)
   ///     .subscribe(Observer(next: print)); // prints 2, 3
   /// ```
-  Observable<T> takeLast([int count = 1]) => TakeLastObservable<T>(this, count);
+  Observable<T> takeLast([int count = 1]) =>
+      count <= 0 ? empty() : TakeLastObservable<T>(this, count);
 }
 
 class TakeLastObservable<T> implements Observable<T> {

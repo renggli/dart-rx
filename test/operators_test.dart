@@ -2376,6 +2376,11 @@ void main() {
       final actual = input.take(2);
       check(actual).matches(scheduler.isObservable<String>('-a--(b|)'));
     });
+    test('count of zero', () {
+      final input = scheduler.cold<String>('-a--b--|');
+      final actual = input.take(0);
+      check(actual).matches(scheduler.isObservable<String>('|'));
+    });
   });
   group('takeLast', () {
     test('no value and completion', () {
@@ -2408,6 +2413,11 @@ void main() {
       final input = scheduler.cold<String>('-a--b---c----#');
       final actual = input.takeLast(2);
       check(actual).matches(scheduler.isObservable<String>('-------------#'));
+    });
+    test('count of zero', () {
+      final input = scheduler.cold<String>('-a--b--|');
+      final actual = input.takeLast(0);
+      check(actual).matches(scheduler.isObservable<String>('|'));
     });
   });
   group('takeUntil', () {
