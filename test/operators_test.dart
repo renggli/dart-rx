@@ -74,6 +74,13 @@ void main() {
       final actual = input.audit((value) => throwError('Error'));
       check(actual).matches(scheduler.isObservable<String>('-#'));
     });
+    test('synchronous duration', () {
+      final input = scheduler.cold<String>('-a--b--|');
+      check(input.audit((value) => just(0)))
+          .matches(scheduler.isObservable<String>('-a--b--|'));
+      check(input.audit((value) => empty()))
+          .matches(scheduler.isObservable<String>('-a--b--|'));
+    });
   });
   group('buffer', () {
     test('no constraints', () {
@@ -487,6 +494,13 @@ void main() {
       final input = scheduler.cold<String>('-a---b---c---|');
       final actual = input.delay((value) => throwError('Error'));
       check(actual).matches(scheduler.isObservable<String>('-#'));
+    });
+    test('synchronous duration', () {
+      final input = scheduler.cold<String>('-a--b--|');
+      check(input.delay((value) => just(0)))
+          .matches(scheduler.isObservable<String>('-a--b--|'));
+      check(input.delay((value) => empty()))
+          .matches(scheduler.isObservable<String>('-a--b--|'));
     });
   });
   group('dematerialize', () {
@@ -2640,6 +2654,13 @@ void main() {
       final input = scheduler.cold<String>('-a---b---c---|');
       final actual = input.throttle((value) => throwError('Error'));
       check(actual).matches(scheduler.isObservable<String>('-#'));
+    });
+    test('synchronous duration', () {
+      final input = scheduler.cold<String>('-a--b--|');
+      check(input.throttle((value) => just(0)))
+          .matches(scheduler.isObservable<String>('-a--b--|'));
+      check(input.throttle((value) => just(0), leading: false))
+          .matches(scheduler.isObservable<String>('-a--b--|'));
     });
   });
   group('timeout', () {

@@ -6,6 +6,7 @@ import '../core/observer.dart';
 import '../core/subscriber.dart';
 import '../disposables/composite.dart';
 import '../disposables/disposable.dart';
+import '../disposables/sequential.dart';
 import '../events/event.dart';
 import '../observers/inner.dart';
 import '../schedulers/scheduler.dart';
@@ -47,7 +48,8 @@ class DelayObservable<T, R> implements Observable<T> {
   }
 }
 
-class DelaySubscriber<T, R> extends Subscriber<T> implements InnerEvents<R, T> {
+class DelaySubscriber<T, R> extends Subscriber<T>
+    implements InnerEvents<R, (T, Disposable)> {
   new(Observer<T> super.observer, this.durationSelector) {
     add(pendingDisposables);
   }
@@ -63,7 +65,13 @@ class DelaySubscriber<T, R> extends Subscriber<T> implements InnerEvents<R, T> {
     if (durationEvent.isError) {
       doError(durationEvent.error, durationEvent.stackTrace);
     } else {
-      pendingDisposables.add(InnerObserver(this, durationEvent.value, value));
+      // Register before subscribing, the duration might emit synchronously.
+      final pending = SequentialDisposable();
+      pendingDisposables.add(pending);
+      pending.current = InnerObserver(this, durationEvent.value, (
+        value,
+        pending,
+      ));
     }
   }
 
@@ -74,14 +82,14 @@ class DelaySubscriber<T, R> extends Subscriber<T> implements InnerEvents<R, T> {
   }
 
   @override
-  void notifyNext(Disposable disposable, T state, R object) {
-    emitValue(disposable, state);
+  void notifyNext(Disposable disposable, (T, Disposable) state, R object) {
+    emitValue(state);
   }
 
   @override
   void notifyError(
     Disposable disposable,
-    T state,
+    (T, Disposable) state,
     Object error,
     StackTrace stackTrace,
   ) {
@@ -89,16 +97,17 @@ class DelaySubscriber<T, R> extends Subscriber<T> implements InnerEvents<R, T> {
   }
 
   @override
-  void notifyComplete(Disposable disposable, T state) {
-    emitValue(disposable, state);
+  void notifyComplete(Disposable disposable, (T, Disposable) state) {
+    emitValue(state);
   }
 
-  void emitValue(Disposable disposable, T value) {
-    if (pendingDisposables.contains(disposable)) {
+  void emitValue((T, Disposable) state) {
+    final (value, pending) = state;
+    if (pendingDisposables.contains(pending)) {
       doNext(value);
-      pendingDisposables.remove(disposable);
+      pendingDisposables.remove(pending);
+      tryComplete();
     }
-    tryComplete();
   }
 
   void tryComplete() {

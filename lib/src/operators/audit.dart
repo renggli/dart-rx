@@ -5,6 +5,7 @@ import '../core/observable.dart';
 import '../core/observer.dart';
 import '../core/subscriber.dart';
 import '../disposables/disposable.dart';
+import '../disposables/sequential.dart';
 import '../events/event.dart';
 import '../observers/inner.dart';
 import '../schedulers/scheduler.dart';
@@ -68,7 +69,10 @@ class AuditSubscriber<T, R> extends Subscriber<T>
       if (durationEvent.isError) {
         doError(durationEvent.error, durationEvent.stackTrace);
       } else {
-        add(throttled = InnerObserver(this, durationEvent.value, null));
+        // Register before subscribing, the duration might emit synchronously.
+        final subscription = SequentialDisposable();
+        add(throttled = subscription);
+        subscription.current = InnerObserver(this, durationEvent.value, null);
       }
     }
   }
