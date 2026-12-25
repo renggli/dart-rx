@@ -58,7 +58,7 @@ class CombineLatestSubscriber<T> extends Subscriber<Observable<T>>
     if (active == 0) {
       doComplete();
     } else {
-      for (var i = 0; i < observables.length; i++) {
+      for (var i = 0; i < observables.length && !isDisposed; i++) {
         add(InnerObserver<T, int>(this, observables[i], i));
       }
     }
@@ -89,7 +89,8 @@ class CombineLatestSubscriber<T> extends Subscriber<Observable<T>>
   @override
   void notifyComplete(Disposable disposable, int index) {
     active--;
-    if (active == 0) {
+    // Without a value there can never be a combination.
+    if (active == 0 || !hasValues[index]) {
       doComplete();
     }
   }

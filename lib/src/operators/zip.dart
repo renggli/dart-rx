@@ -40,6 +40,7 @@ class ZipSubscriber<T> extends Subscriber<Observable<T>>
 
   final List<Observable<T>> observables = [];
   final List<ListQueue<T>> pending = [];
+  final Set<int> completed = {};
 
   @override
   void onNext(Observable<T> value) {
@@ -52,7 +53,7 @@ class ZipSubscriber<T> extends Subscriber<Observable<T>>
     if (observables.isEmpty) {
       doComplete();
     } else {
-      for (var i = 0; i < observables.length; i++) {
+      for (var i = 0; i < observables.length && !isDisposed; i++) {
         add(InnerObserver(this, observables[i], i));
       }
     }
@@ -69,6 +70,9 @@ class ZipSubscriber<T> extends Subscriber<Observable<T>>
           growable: false,
         ),
       );
+      if (completed.any((i) => pending[i].isEmpty)) {
+        doComplete();
+      }
     }
   }
 
@@ -84,6 +88,7 @@ class ZipSubscriber<T> extends Subscriber<Observable<T>>
 
   @override
   void notifyComplete(Disposable disposable, int index) {
+    completed.add(index);
     if (pending[index].isEmpty) {
       doComplete();
     }
