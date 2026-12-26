@@ -92,6 +92,13 @@ void main() {
         ),
       );
     });
+    test('completes when a source completes without a value', () {
+      final actual = combineLatest<String>([
+        scheduler.cold('--|'),
+        scheduler.cold('-a--b--|'),
+      ]);
+      check(actual).matches(scheduler.isObservable<List<String>>('--|'));
+    });
   });
   group('concat', () {
     test('elements from 3 different sources', () {
@@ -563,6 +570,20 @@ void main() {
           values: {
             'x': ['a', 'b', 'c'],
             'y': ['a', 'd', 'c'],
+          },
+        ),
+      );
+    });
+    test('completes once a completed source is drained', () {
+      final actual = zip<String>([
+        scheduler.cold('-a|'),
+        scheduler.cold('----b----c-|'),
+      ]);
+      check(actual).matches(
+        scheduler.isObservable(
+          '----(x|)',
+          values: {
+            'x': ['a', 'b'],
           },
         ),
       );
