@@ -5,6 +5,7 @@ import '../core/observable.dart';
 import '../core/observer.dart';
 import '../core/subscriber.dart';
 import '../disposables/disposable.dart';
+import '../disposables/sequential.dart';
 import '../events/event.dart';
 import '../observers/inner.dart';
 import '../schedulers/scheduler.dart';
@@ -94,14 +95,18 @@ class ThrottleSubscriber<T, R> extends Subscriber<T>
       final durationEvent = Event.map1(durationSelector, value);
       if (durationEvent.isError) {
         doError(durationEvent.error, durationEvent.stackTrace);
-      } else {
-        add(throttled = InnerObserver(this, durationEvent.value, null));
+        return;
       }
-      if (leading) {
-        dispatchValue(value);
-      } else if (trailing) {
+      // Register before subscribing, the duration might emit synchronously.
+      final subscription = SequentialDisposable();
+      add(throttled = subscription);
+      if (!leading && trailing) {
         lastValue = value;
         hasLastValue = true;
+      }
+      subscription.current = InnerObserver(this, durationEvent.value, null);
+      if (leading && !isDisposed) {
+        dispatchValue(value);
       }
     } else {
       if (trailing) {
