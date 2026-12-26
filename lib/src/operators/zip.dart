@@ -70,7 +70,7 @@ class ZipSubscriber<T> extends Subscriber<Observable<T>>
           growable: false,
         ),
       );
-      if (completed.any((i) => pending[i].isEmpty)) {
+      if (!isDisposed && completed.any((i) => pending[i].isEmpty)) {
         doComplete();
       }
     }
