@@ -104,8 +104,8 @@ class DelaySubscriber<T, R> extends Subscriber<T>
   void emitValue((T, Disposable) state) {
     final (value, pending) = state;
     if (pendingDisposables.contains(pending)) {
-      doNext(value);
       pendingDisposables.remove(pending);
+      doNext(value);
       tryComplete();
     }
   }

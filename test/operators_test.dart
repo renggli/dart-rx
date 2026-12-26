@@ -2661,6 +2661,8 @@ void main() {
           .matches(scheduler.isObservable<String>('-a--b--|'));
       check(input.throttle((value) => just(0), leading: false))
           .matches(scheduler.isObservable<String>('-a--b--|'));
+      check(input.throttle((value) => empty()))
+          .matches(scheduler.isObservable<String>('-a--b--|'));
     });
   });
   group('timeout', () {

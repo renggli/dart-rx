@@ -105,7 +105,7 @@ class ThrottleSubscriber<T, R> extends Subscriber<T>
         hasLastValue = true;
       }
       subscription.current = InnerObserver(this, durationEvent.value, null);
-      if (leading) {
+      if (leading && !isDisposed) {
         dispatchValue(value);
       }
     } else {
